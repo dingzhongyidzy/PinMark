@@ -1,0 +1,21 @@
+name: 使用问题 · Bug report
+description: 告诉我们哪里出了问题。Report an unexpected result.
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: PinMark 和 macOS 版本 · Versions
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 截图用途、复现步骤和实际结果 · Mode, steps and result
+      description: 请去掉个人信息。Remove any private information.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果 · Expected behavior

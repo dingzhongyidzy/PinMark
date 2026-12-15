@@ -1,0 +1,43 @@
+name: 使用需求 · Workflow request
+description: 截完图最想少做哪一步？ What should take fewer steps?
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: 相同需求可以直接给已有帖子点 👍。Please upvote matching requests.
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: 常用动作 · Main action
+      options:
+        - 画框和标注 / Annotate
+        - 直接复制 / Copy
+        - 添加文字 / Text
+        - 桌面参考 / Float
+        - 晾衣绳 / Hang
+        - 整理查找 / Search
+        - 其他 / Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想完成什么，哪一步最麻烦？ · Goal and friction
+      placeholder: 我每天给同事发十几张标注图，每次都要重新选择箭头。
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: 遇到频率 · Frequency
+      options:
+        - 每天多次 / Several times a day
+        - 每天 / Daily
+        - 每周 / Weekly
+        - 偶尔 / Occasionally
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你希望怎样操作？ · Preferred behavior
