@@ -1,12 +1,12 @@
 # PinMark
 
-**截完图，你最常做什么？** 选一次，之后每次按 ⇧⌘4，PinMark 都按你的习惯处理。
+**截图画框，录屏演示，随时从晾衣绳取用。** 想指出一个按钮的位置，按 ⇧⌘4 截图标注。想演示一次点击后的动画，轻按 ⌘ + ⇧ 框选录屏。
 
-A macOS menu bar app for screenshots. Pick what happens next. Annotate, copy, add text, float a reference, hang a capture or search recent images. Change your choice from the menu bar or with Codex.
+PinMark is a macOS menu bar app for screenshots and silent screen recordings. Annotate an image, record an interaction, then copy or drag the result from the line.
 
-[安装与更新 · Install](INSTALL.md) · [标注操作](docs/EDITING.md) · [反馈与投票 · Feedback](CONTRIBUTING.md) · [更新记录](CHANGELOG.md)
+[安装与更新](INSTALL.md) · [录屏快捷键](#recording) · [录屏权限与排查](INSTALL.md#permissions) · [标注操作](docs/EDITING.md) · [English guide](INSTALL.md#english) · [更新记录](CHANGELOG.md)
 
-<img src="docs/setup.png" width="558" alt="首次使用时选择截图用途与保存方式">
+**0.6.2 源码版** · 截图需要 macOS 14+，内置录屏需要 macOS 15+。本机编译需要 Xcode 和 macOS 15 或更新版本的 SDK。
 
 ## 用 Codex 安装
 
@@ -16,9 +16,11 @@ A macOS menu bar app for screenshots. Pick what happens next. Annotate, copy, ad
 
 > Help me install PinMark on this Mac from https://github.com/dingzhongyidzy/PinMark and read AGENTS.md, ask how I use screenshots, configure my choice, verify it and show me how to try it.
 
-也可以[下载源码](https://github.com/dingzhongyidzy/PinMark/archive/refs/heads/main.zip)，解压后在项目根目录运行 `scripts/install.sh`。需要 macOS 14 或更新版本和 Xcode。首次打开时确认保存方式。已有用户升级会保留原设置。
+也可以[下载源码](https://github.com/dingzhongyidzy/PinMark/archive/refs/heads/main.zip)，解压后在项目根目录运行 `scripts/install.sh`。首次打开时确认保存方式。已有用户升级会保留原设置。
 
-## 选一个常用动作
+## 选一个常用截图动作
+
+<img src="docs/setup.png" width="558" alt="首次使用时选择截图用途与保存方式">
 
 | 用途 | 截图后 | 模式 |
 | --- | --- | --- |
@@ -30,6 +32,28 @@ A macOS menu bar app for screenshots. Pick what happens next. Annotate, copy, ad
 | 整理和查找 | 安静收纳，默认按 ⌃⌥F 搜索绳上截图里的文字 | `find` |
 
 菜单栏 → **截图用途** 可以改选，下一张生效。也可以告诉 Codex「把 PinMark 改成截完就能粘贴」。在「关于原作与 Codex 调整」点「复制给 Codex」，可获得含本机工具路径的提示词。PinMark 自身没有内置聊天模型，也不会自动把图发给 Codex。
+
+<a id="recording"></a>
+## 录屏和快捷键 · Quick recording
+
+**首次录屏**时，在「系统设置 → 隐私与安全 → 录屏与系统录音」的上半部分开启 **PinMark.app**，按提示退出并重新打开。授权后再按一次快捷键开始框选。[查看权限排查步骤](INSTALL.md#permissions)
+
+| 想做什么 | 默认操作 |
+| --- | --- |
+| 框选区域录屏 | 同时轻按并松开 **⌘ Command + ⇧ Shift**，拖出选区，松开鼠标开始 |
+| 完成并保存 | 再轻按 **⌘ + ⇧**，视频自动挂到晾衣绳 |
+| **取消并丢弃本次录屏** | 录制中单独轻按 **Shift**，本次视频不会保存 |
+| 退出尚未开始的框选 | **Esc** 或轻按 **Shift** |
+| 录制整个屏幕 | PinMark 菜单 →「录制整个屏幕」 |
+| 框选截图 | **⇧⌘4** |
+| 显示或隐藏晾衣绳 | **⌃⌥T** |
+| 搜索晾衣绳 | **⌃⌥F** |
+
+录制时，选区外的半透明蒙版不影响鼠标操作。看到菜单栏计时后就可以开始演示。视频包含鼠标指针，不录麦克风和系统声音。无声 MP4 默认保存在 `~/Pictures/PinMark/录屏`。单击绳上的卡片复制文件，双击打开，长按或右键裁剪。
+
+[完整使用说明](INSTALL.md#recording) 包括关闭录屏手势、保存位置和 macOS 14 的系统录屏入口。
+
+**macOS 15+** · Tap and release **Command + Shift**, drag a region and release the mouse to start. Tap **Command + Shift** again to save the silent MP4 to the line. **Shift alone discards the current take.** [Permissions and full instructions](INSTALL.md#english)
 
 ## 把修改意见贴进对话
 
@@ -43,6 +67,6 @@ A macOS menu bar app for screenshots. Pick what happens next. Annotate, copy, ad
 
 ## 关于原作
 
-PinMark 是基于 [Alejandro Buján 的 Tendedero v2.2.0](https://github.com/alejandrobujan/tendedero/tree/v2.2.0) 的独立改编。晾衣绳、拖放、悬浮参考和本地搜索来自原作。PinMark 加入了用途选择、快捷标注、可继续编辑的标注文件和 Codex 配置入口。想多用一些原作功能，可以打开「更多晾衣绳选项」，或告诉 Codex 想怎样组合它们。
+PinMark 是基于 [Alejandro Buján 的 Tendedero v2.2.0](https://github.com/alejandrobujan/tendedero/tree/v2.2.0) 的独立改编。晾衣绳、拖放、悬浮参考和本地搜索来自原作。PinMark 加入了用途选择、快捷标注、可继续编辑的标注文件、区域与全屏录制和 Codex 配置入口。想多用一些原作功能，可以打开「更多晾衣绳选项」，或告诉 Codex 想怎样组合它们。
 
 Independent adaptation of Tendedero by Alejandro Buján. PinMark uses its own name and icon. No upstream endorsement is implied. Original copyright and MIT terms are preserved in [LICENSE](LICENSE).

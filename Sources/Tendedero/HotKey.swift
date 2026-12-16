@@ -152,6 +152,7 @@ final class ShortcutRecorder: NSObject, NSWindowDelegate {
     static let shared = ShortcutRecorder()
 
     private var window: NSWindow?
+    var isListening: Bool { monitor != nil }
     private var monitor: Any?
     private var done: ((Shortcut??) -> Void)?
 

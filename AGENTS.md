@@ -9,6 +9,10 @@ Use this guide when the user asks you to install, update or configure PinMark on
 3. Use the mapping in README.md. On macOS 14+ with Xcode, run `scripts/install.sh --mode <mode>` from the source root. For an upgrade without a new choice, use `scripts/install.sh`. The script builds locally, backs up an existing app and opens PinMark. If a draft is open, let the user save it before restarting. Never force quit.
 4. Read `--mode` from the installed executable. A first launch with `setupComplete=false` still needs the user to confirm the screenshot destination in the app. Explain what the checkbox changes. Never set macOS screenshot preferences directly.
 
+## Recording on macOS 15+
+
+Recording works alongside all six screenshot modes. If the user asks about recording, point them to INSTALL.md. Explain the first-time permission prompt and let them grant access in System Settings. Tap Command + Shift and drag to start, repeat the shortcut to save, or tap Shift alone to discard. To check access, use the LaunchServices command in INSTALL.md. A successful build alone does not verify the installed app’s recording permission.
+
 ## Change a preference
 
 Use the installed executable at `/Applications/PinMark.app/Contents/MacOS/PinMark` or its user Applications equivalent. Run `--list-modes`, then `--set-mode <mode>`, then verify with `--mode`. No rebuild or restart is needed. For requests outside those six choices, explain available menu options or scope a source change with the user. Never claim an unsupported change was applied.

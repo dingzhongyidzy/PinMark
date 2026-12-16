@@ -73,7 +73,9 @@ struct GrabArea: NSViewRepresentable {
                 menu.addItem(ClosureMenuItem(L("Open Link")) { line.openLink(id) })
             }
             menu.addItem(ClosureMenuItem(L("Quick Look")) { line.quickLook(id) })
-            if !isRecording {
+            if isRecording {
+                menu.addItem(ClosureMenuItem(pm("裁剪录屏…", "Trim recording…")) { line.markup(id) })
+            } else {
                 let title = isText(item.url) ? L("Hold") : pm("继续编辑","Continue editing")
                 menu.addItem(ClosureMenuItem(title) { line.onHold?(id) })
             }

@@ -1,5 +1,12 @@
 import AppKit
 
+// Run with LaunchServices so macOS checks PinMark, not a terminal host.
+// This reports the app's own access without requesting permission or recording.
+if CommandLine.arguments.dropFirst().first == "--check-recording-access" {
+  print(CGPreflightScreenCaptureAccess() ? "screenRecording=allowed" : "screenRecording=notGranted")
+  exit(0)
+}
+
 if let status = CaptureMode.command(Array(CommandLine.arguments.dropFirst())) { exit(status) }
 
 MainActor.assumeIsolated {

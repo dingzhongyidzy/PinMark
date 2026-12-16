@@ -37,6 +37,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let zoom = Zoom()
     private var cancellables = Set<AnyCancellable>()
     private var mouseTimer: Timer?
+    private let recorder = ScreenRecorder()
+    private let regionPicker = RegionPicker()
+    private var waitingForMovie = false
+    private var requestedScreenAccess = false
+    private var recordingTapEnabled: Bool { !UserDefaults.standard.bool(forKey: "disableRecordingTap") }
+    private lazy var recordingShortcut = RecordingShortcut { [weak self] action in
+        guard let self, self.recordingTapEnabled, Inbox.wasOffered, NSApp.modalWindow == nil,
+              !ShortcutRecorder.shared.isListening, #available(macOS 15.0, *) else { return }
+        switch action {
+        case .toggle: self.toggleRegionRecording()
+        case .cancel:
+            if self.regionPicker.isSelecting { self.regionPicker.close() }
+            else { self.recorder.cancel() }
+        }
+    }
 
     /// Whether the panel is ordered in. It can be in and still tucked away
     /// above the top edge, like an auto-hiding Dock.
@@ -143,6 +158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         registerSearchShortcut()
 
         setUpStatusItem()
+        setUpRecording()
         watchMenuBarClicks()
         watchPutBackKey()
 
@@ -190,6 +206,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
+                if self?.regionPicker.isSelecting == true { self?.regionPicker.close() }
                 self?.panel.placeOnScreen()
                 self?.updateCapacity()
             }
@@ -197,10 +214,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         if !Inbox.wasOffered {
             DispatchQueue.main.async { [weak self] in self?.offerInbox() }
+        } else if CommandLine.arguments.contains("-request-recording-access") {
+            DispatchQueue.main.async { [weak self] in _ = self?.ensureRecordingAccess() }
         }
     }
 
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard recorder.phase != .idle else { return .terminateNow }
+        waitingForMovie = true
+        recorder.stop()
+        return .terminateLater
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
+        recordingShortcut.setEnabled(false)
         if Inbox.isEnabled { Inbox.restore() }
         Share.shared.clearAll()
     }
@@ -384,8 +411,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             signal(sig, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: sig, queue: .main)
             source.setEventHandler {
-                if Inbox.isEnabled { Inbox.restore() }
-                exit(0)
+                NSApp.terminate(nil)
             }
             source.resume()
             signalSources.append(source)
@@ -787,6 +813,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let retractDelay: TimeInterval = 0.5
 
     private func tick() {
+        guard !regionPicker.isSelecting else { return }
         let mouse = NSEvent.mouseLocation
         let now = Date()
 
@@ -1300,6 +1327,107 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    // MARK: Recording
+
+    // Ask before presenting an overlay. macOS owns the consent UI. Returning
+    // here avoids a second modal and never auto-starts a capture after consent.
+    private func ensureRecordingAccess() -> Bool {
+        if CGPreflightScreenCaptureAccess() {
+            requestedScreenAccess = false
+            return true
+        }
+        if !requestedScreenAccess {
+            requestedScreenAccess = true
+            _ = CGRequestScreenCaptureAccess()
+        } else if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+            NSWorkspace.shared.open(url)
+        }
+        return false
+    }
+
+    @available(macOS 15.0, *)
+    private func toggleRegionRecording() {
+        guard recorder.phase == .idle else { recorder.stop(); return }
+        guard !regionPicker.isSelecting else { regionPicker.close(); return }
+        guard ensureRecordingAccess() else { return }
+        pinned = false
+        setRevealed(false)
+        zoom.hide()
+        regionPicker.show { [weak self] region in self?.recorder.toggle(region: region) }
+    }
+
+    private func setUpRecording() {
+        guard #available(macOS 15.0, *) else { return }
+        recorder.onChange = { [weak self] in
+            guard let self else { return }
+            if self.recorder.phase == .idle || self.recorder.phase == .finishing {
+                self.regionPicker.close()
+            }
+            self.updateStatusIcon()
+            if self.waitingForMovie, self.recorder.phase == .idle {
+                self.waitingForMovie = false
+                NSApp.reply(toApplicationShouldTerminate: true)
+            }
+        }
+        recorder.onSaved = { [weak self] url in self?.hangMovie(url) }
+        recorder.onFailure = { [weak self] detail in
+            self?.regionPicker.close()
+            self?.recordingError(detail)
+        }
+        recordingShortcut.setEnabled(recordingTapEnabled)
+    }
+
+    private func recordingError(_ detail: String) {
+        let alert = NSAlert()
+        alert.messageText = pm("录屏未完成", "Recording did not finish")
+        alert.informativeText = detail
+        alert.addButton(withTitle: pm("知道了", "OK"))
+        if !CGPreflightScreenCaptureAccess() {
+            alert.addButton(withTitle: pm("打开系统设置", "Open System Settings"))
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        if alert.runModal() == .alertSecondButtonReturn,
+           let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    // Recording files live in a subfolder. Publish only finalized videos,
+    // even when the user chose a quiet screenshot mode or disabled Inbox.
+    func hangMovie(_ url: URL) {
+        guard !line.items.contains(where: { $0.url == url && !$0.falling }) else { return }
+        guard line.hang(url, quietly: true) != nil else {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+            return
+        }
+        openedOnPurpose = true
+        panel.placeOnScreen(LinePanel.screenUnderPointer())
+        updateCapacity()
+        wanted = true
+        refresh()
+        reveal(peekFor: 3)
+    }
+
+    private func recordingMenuItem() -> NSMenuItem {
+        let text: String
+        switch recorder.phase {
+        case .idle: text = pm("框选区域录屏", "Record selected area")
+        case .starting: text = pm("正在开始录屏…", "Starting recording…")
+        case .recording: text = pm("停止录屏并挂到晾衣绳", "Stop and hang recording")
+        case .finishing: text = recorder.discarding ? pm("正在取消录屏…", "Discarding recording…") : pm("正在保存录屏…", "Saving recording…")
+        }
+        let title = text + (recordingTapEnabled && recorder.phase != .finishing ? "     ⇧⌘" : "")
+        let item = ClosureMenuItem(title) { [weak self] in
+            DispatchQueue.main.async {
+                if #available(macOS 15.0, *) { self?.toggleRegionRecording() }
+            }
+        }
+        item.image = NSImage(systemSymbolName: recorder.phase == .idle ? "record.circle" : "stop.circle.fill", accessibilityDescription: nil)
+        item.toolTip = pm("拖动框选，松开开始。⇧⌘ 完成，单按 Shift 取消。", "Drag to record an area. ⇧⌘ finishes, Shift discards.")
+        item.isEnabled = recorder.phase == .idle || recorder.phase == .recording
+        return item
+    }
+
     // MARK: Menu bar
 
     private func setUpStatusItem() {
@@ -1318,6 +1446,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// line is empty, so resting in the menu bar and seeing nothing come down
     /// does not look broken.
     private func updateStatusIcon() {
+        guard let button = statusItem?.button else { return }
+        if recorder.phase != .idle {
+            let active = recorder.phase == .recording
+            statusItem.length = NSStatusItem.variableLength
+            button.appearsDisabled = false
+            button.image = NSImage(systemSymbolName: active ? "record.circle.fill" : "hourglass", accessibilityDescription: nil)
+            button.contentTintColor = .systemRed
+            button.imagePosition = .imageLeading
+            button.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+            button.title = active ? " " + recorder.elapsed : " …"
+            button.toolTip = active ? pm("正在录屏，点击菜单可停止", "Recording. Open menu to stop.") : pm("正在处理录屏", "Processing recording")
+            return
+        }
+        statusItem.length = NSStatusItem.squareLength
+        button.title = ""
+        button.imagePosition = .imageOnly
+        button.contentTintColor = nil
         let on = ClipboardWatcher.isEnabled
         let count = line.liveCount
         let description = on ? L("Tendedero, hanging copied images") : "PinMark"
@@ -1338,7 +1483,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             DispatchQueue.main.async { self?.showModes() }
         }
         quick.image = NSImage(systemSymbolName:mode.symbol,accessibilityDescription:nil)
-        main.addItem(quick)
+        if #available(macOS 15.0, *) {
+            if recorder.phase != .idle {
+                main.addItem(recordingMenuItem())
+                if recorder.phase != .finishing {
+                    let cancel = ClosureMenuItem(pm("取消并丢弃本次录屏", "Discard this recording") + (recordingTapEnabled ? "     ⇧" : "")) { [weak self] in
+                        self?.recorder.cancel()
+                    }
+                    cancel.image = NSImage(systemSymbolName: "xmark.circle", accessibilityDescription: nil)
+                    main.addItem(cancel)
+                }
+            }
+            main.addItem(quick)
+            if recorder.phase == .idle {
+                main.addItem(recordingMenuItem())
+                let full = ClosureMenuItem(pm("录制整个屏幕", "Record entire display")) { [weak self] in
+                    DispatchQueue.main.async {
+                        guard let self, self.recorder.phase == .idle, !self.regionPicker.isSelecting,
+                              self.ensureRecordingAccess() else { return }
+                        self.recorder.toggle()
+                    }
+                }
+                full.image = NSImage(systemSymbolName: "display", accessibilityDescription: nil)
+                main.addItem(full)
+            }
+        } else { main.addItem(quick) }
         let menu = NSMenu()
         menu.autoenablesItems = false
 
@@ -1622,6 +1791,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             current.isEnabled = false
             shortcuts.addItem(current)
             shortcuts.addItem(ClosureMenuItem(L("Change Shortcut…"), handler: kind.2))
+        }
+        if #available(macOS 15.0, *) {
+            shortcuts.addItem(.separator())
+            let tap = ClosureMenuItem(pm("轻按 ⇧⌘ 开始或停止录屏", "Tap ⇧⌘ to start or stop recording")) { [weak self] in
+                guard let self else { return }
+                UserDefaults.standard.set(self.recordingTapEnabled, forKey: "disableRecordingTap")
+                self.recordingShortcut.setEnabled(self.recordingTapEnabled)
+            }
+            tap.state = recordingTapEnabled ? .on : .off
+            shortcuts.addItem(tap)
         }
         shortcutItem.submenu = shortcuts
         menu.addItem(shortcutItem)

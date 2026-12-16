@@ -43,5 +43,9 @@ fi
 tool="$target/Contents/MacOS/PinMark"
 if [[ -n "$mode" ]]; then "$tool" --set-mode "$mode"; fi
 "$tool" --mode
-open "$target"
+if [[ "${PINMARK_REQUEST_RECORDING_ACCESS:-0}" == 1 ]]; then
+  open "$target" --args -request-recording-access
+else
+  open "$target"
+fi
 echo "Opened $target. Finish first-time setup if shown, then press ⇧⌘4."

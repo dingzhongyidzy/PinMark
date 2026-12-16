@@ -24,8 +24,8 @@ cat > "$OUT/Info.plist" <<'PLIST'
 <key>CFBundleExecutable</key><string>PinMark</string>
 <key>CFBundleIconFile</key><string>PinMark</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.4.0</string>
-<key>CFBundleVersion</key><string>4</string>
+<key>CFBundleShortVersionString</key><string>0.6.2</string>
+<key>CFBundleVersion</key><string>8</string>
 <key>CFBundleDevelopmentRegion</key><string>zh-Hans</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
@@ -37,6 +37,32 @@ cat > "$OUT/Info.plist" <<'PLIST'
 PLIST
 swift scripts/pinmark-icon.swift build/PinMark.iconset
 iconutil -c icns build/PinMark.iconset -o "$OUT/Resources/PinMark.icns"
-codesign --force --sign - "$APP"
+# Preserve the local development identity across upgrades. A fresh ad hoc
+# signature is tied to a single binary and invalidates the previous TCC grant.
+identity="${PINMARK_SIGN_IDENTITY:-}"
+previous=""
+for installed in /Applications/PinMark.app "$HOME/Applications/PinMark.app"; do
+  [[ -d "$installed" ]] || continue
+  if [[ "$(plutil -extract CFBundleIdentifier raw "$installed/Contents/Info.plist" 2>/dev/null || true)" == local.dingwawa.PinMark ]]; then
+    previous="$installed"
+    break
+  fi
+done
+if [[ -n "$previous" ]]; then
+  signing_info=$(codesign -dv --verbose=4 "$previous" 2>&1)
+  prior_identity=$(printf '%s\n' "$signing_info" | sed -n 's/^Authority=\(Apple Development: .*\)$/\1/p')
+  if [[ -n "$prior_identity" && -z "$identity" ]]; then
+    identity="$prior_identity"
+  fi
+fi
+codesign --force --sign "${identity:--}" "$APP"
+if [[ -n "${prior_identity:-}" ]]; then
+  requirement=$(codesign -d -r- "$previous" 2>&1 | sed -n 's/^designated => //p')
+  [[ -n "$requirement" ]] || { echo 'Could not verify existing signing identity.' >&2; exit 1; }
+  codesign --verify --strict -R="$requirement" "$APP" || {
+    echo "Refusing to replace PinMark with a different signing identity." >&2
+    exit 1
+  }
+fi
 codesign --verify --strict "$APP"
 echo "Built $APP"
