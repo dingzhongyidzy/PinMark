@@ -2,13 +2,31 @@
 
 [第一次使用](#第一次使用) · [录屏与快捷键](#recording) · [权限设置与排查](#permissions) · [调整和更新](#调整和更新) · [English](#english)
 
-**运行环境**　截图和标注支持 macOS 14 及以上，PinMark 内置录屏需要 macOS 15 及以上。使用包含 macOS 15 或更新 SDK 的 Xcode 在本机编译。此版本提供源代码和本地构建脚本，未附公证安装包。
+**[下载 PinMark 0.6.2 · Mac 通用版 DMG](https://github.com/dingzhongyidzy/PinMark/releases/download/v0.6.2/PinMark-0.6.2-universal.dmg)**　[SHA-256 校验文件](https://github.com/dingzhongyidzy/PinMark/releases/download/v0.6.2/PinMark-0.6.2-universal.dmg.sha256)
+
+Apple 芯片和 Intel Mac 均可安装，无需 Xcode 或 Codex。截图和标注需要 macOS 14 及以上，内置录屏需要 macOS 15 及以上。
 
 ## 第一次使用
 
-1. 在 Codex 发送 [README 中的安装提示](README.md)。也可以在终端进入项目目录运行 `scripts/install.sh`，让应用询问用途。
-2. 通过 Codex 选过用途时，应用会预选对应项。确认「截图后立即响应」是否合适，再点「开始使用」。若 Tendedero 正在运行，可按提示切换，原应用和数据仍在。
-3. 按 ⇧⌘4 框选一块区域。直接复制模式下，去对话框按 ⌘V。标注模式下，画框后按 ⌘C，再粘贴。默认 ⌃⌥T 展开晾衣绳。
+1. 打开 DMG，把 PinMark 拖到右侧的 Applications（应用程序）文件夹。复制完成后推出磁盘映像，从「应用程序」打开 PinMark。
+2. 在首次设置里选择截图用途，确认「截图后立即响应」是否合适，再点「开始使用」。若 Tendedero 正在运行，可按提示切换，原应用和数据仍在。
+3. 按 ⇧⌘4 框选一块区域。直接复制模式下，去对话框按 ⌘V。标注模式下，画框后按 ⌘C，再粘贴。默认 ⌃⌥T 展开晾衣绳。以后可从菜单栏的圆形笔尖图标进入「截图用途」切换模式。
+
+> 此 DMG 内的应用采用临时签名，尚未经过 Apple 公证。如果首次打开时提示无法验证开发者，请先确认下载来源和文件完整性，再前往「系统设置 → 隐私与安全性」点「仍要打开」。[Apple 官方说明](https://support.apple.com/zh-cn/102445)
+
+<details>
+<summary>可选 · 检查 DMG 下载是否完整</summary>
+
+将 DMG 和同一版本的校验文件下载到「下载」文件夹，保留原文件名。在终端执行以下命令，确认结果为 <code>OK</code>。如果校验失败，请停止安装并从本项目的 Releases 页面重新下载。
+
+```sh
+cd ~/Downloads
+shasum -a 256 -c PinMark-0.6.2-universal.dmg.sha256
+```
+
+</details>
+
+如需自行编译，可使用 [README 里的 Codex 提示](README.md)，或在源码目录运行 `scripts/install.sh`。编译需要 Xcode 和 macOS 15 或更新版本的 SDK。
 
 勾选即时响应后，运行期间 macOS 截图和录屏默认保存到「图片 / PinMark」，系统浮动缩略图关闭，正常退出后恢复原设置。取消勾选会沿用系统设置，等文件落盘后才处理。若只存入剪贴板，请用 ⇧⌘5 的「选项」改为保存到文件夹。直接复制模式仍会保留截图文件，下一张截图会覆盖剪贴板。在 PinMark 自有目录中从绳上丢弃图片可能会把文件移入废纸篓。
 
@@ -90,13 +108,15 @@ tool="/Applications/PinMark.app/Contents/MacOS/PinMark"
 "$tool" --mode
 ```
 
-更新时先把正在编辑的图用图钉收回，再从新版源码目录运行 `scripts/install.sh`。旧应用备份在当前项目的 `build/` 下。更换版本前先正常退出，以恢复系统截图设置。卸载时退出后移除应用即可，个人图片和标注数据保留。
+更新前先把正在编辑的图用图钉收回，从菜单栏正常退出 PinMark，让它恢复系统截图设置。使用 DMG 时，把新版拖到「应用程序」并替换旧版，再重新打开。更换签名后可能需要重新授权录屏。使用源码时，在新版源码目录运行 `scripts/install.sh`，旧应用会备份在当前项目的 `build/` 下。卸载时退出后移除应用即可，个人图片和标注数据保留。
 
 ## English
 
-On macOS 14+ with Xcode and the macOS 15 SDK or newer, run `scripts/install.sh` from the source directory or use the Codex prompt in [README](README.md). This builds and signs locally for your Mac. Pick an action, review the storage checkbox and click Get started. Try ⇧⌘4. The immediate option temporarily saves screenshots and recordings to Pictures/PinMark and hides floating thumbnails. Quit normally to restore your settings. With the option off, save screenshots to a folder so the app can see them. Copy mode also saves a file and replaces the clipboard. Discarding an image from a PinMark-managed folder can move it to Trash.
+[Download the universal DMG](https://github.com/dingzhongyidzy/PinMark/releases/download/v0.6.2/PinMark-0.6.2-universal.dmg) for Apple silicon and Intel Macs. Requires macOS 14+ for screenshots or 15+ for recording. No Xcode or Codex required. Open the DMG, drag PinMark into Applications and launch it from there. The app is ad hoc signed and has not been notarized by Apple. If macOS cannot verify the developer, verify the source and checksum before following [Apple’s instructions](https://support.apple.com/en-us/102445).
 
-Use After capture in the menu bar or the commands above to switch actions. Before updating, return drafts to the line with the pin button. Run `scripts/install.sh` from the new source directory to keep preferences and back up the previous app. Codex is optional and external. The app does not automatically send your images to a model.
+Pick an action, review the storage checkbox and click Get started. Try ⇧⌘4. The immediate option temporarily saves screenshots and recordings to Pictures/PinMark and hides floating thumbnails. Quit normally to restore your settings. With the option off, save screenshots to a folder so the app can see them. Copy mode also saves a file and replaces the clipboard. Discarding an image from a PinMark-managed folder can move it to Trash.
+
+Use After capture in the menu bar or the commands above to switch actions. Before updating, return drafts to the line with the pin button. Quit PinMark and replace it in Applications using the new DMG. For source builds, run `scripts/install.sh` from the new source directory with Xcode and the macOS 15 SDK or newer. Codex is optional and external. The app does not automatically send your images to a model.
 
 ### Recording and permissions · macOS 15+
 

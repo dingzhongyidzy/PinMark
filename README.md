@@ -4,11 +4,19 @@
 
 PinMark is a macOS menu bar app for screenshots and silent screen recordings. Annotate an image, record an interaction, then copy or drag the result from the line.
 
+**[下载 PinMark 0.6.2 · Mac 通用版 DMG](https://github.com/dingzhongyidzy/PinMark/releases/download/v0.6.2/PinMark-0.6.2-universal.dmg)**　[SHA-256 校验文件](https://github.com/dingzhongyidzy/PinMark/releases/download/v0.6.2/PinMark-0.6.2-universal.dmg.sha256)
+
+Apple 芯片和 Intel Mac 均可安装，无需 Xcode 或 Codex。截图和标注需要 macOS 14 及以上，内置录屏需要 macOS 15 及以上。
+
+打开 DMG，把 **PinMark** 拖到右侧的 **Applications（应用程序）** 文件夹，再从「应用程序」打开 PinMark。选好截图用途后，按 **⇧⌘4** 试截第一张图。
+
+> 此 DMG 内的应用采用临时签名，尚未经过 Apple 公证。如果首次打开时提示无法验证开发者，请先确认下载来源和文件完整性，再前往「系统设置 → 隐私与安全性」点「仍要打开」。[Apple 官方说明](https://support.apple.com/zh-cn/102445)
+
 [安装与更新](INSTALL.md) · [录屏快捷键](#recording) · [录屏权限与排查](INSTALL.md#permissions) · [标注操作](docs/EDITING.md) · [English guide](INSTALL.md#english) · [更新记录](CHANGELOG.md)
 
-**0.6.2 源码版** · 截图需要 macOS 14+，内置录屏需要 macOS 15+。本机编译需要 Xcode 和 macOS 15 或更新版本的 SDK。
+## 可选 · 用 Codex 从源码安装
 
-## 用 Codex 安装
+从源码编译需要 Xcode 和 macOS 15 或更高版本的 SDK。
 
 直接把这句话发给能访问你这台 Mac 的 Codex。
 
