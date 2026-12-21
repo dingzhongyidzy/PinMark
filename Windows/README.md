@@ -55,3 +55,15 @@ python Windows/package.py
 安装包及校验文件在 `Windows/artifacts`。在没有安装过 PinMark 的一次性 Windows 测试账户中运行 `./Windows/verify.ps1`，可验证静默安装、启动、标注图层读写、晾衣绳和卸载。设置 `PINMARK_TEST_MEDIA=1` 可额外用合成色块验证视频编码与取消。
 
 PinMark 是基于 [Alejandro Buján 的 Tendedero](https://github.com/alejandrobujan/tendedero) 的独立改编。Windows 界面及录屏实现使用 C#、WPF 和 Windows 媒体 API。保留原作者的 [MIT 许可](../LICENSE)。
+
+### Windows 自动化验收
+
+[测试脚本](verify.ps1) 会在独立账户中安装 EXE、运行内置自测、检查应用启动，最后卸载测试副本。可以在干净的 Windows 测试环境中用 PowerShell 运行以下命令。
+
+```powershell
+dotnet run -c Release --project Windows/GeometryTests
+python Windows/package.py
+./Windows/verify.ps1
+```
+
+[GitHub Actions 工作流模板](windows.yml.example) 包含 Windows 构建、测试和上传构建产物的步骤。模板自身不会执行，不会发布 Release。它只需要仓库内容读取权限。启用时由维护者通过有权提交工作流的 GitHub 账号将其保存到 `.github/workflows/windows.yml`。

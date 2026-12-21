@@ -1,0 +1,35 @@
+name: Windows installer
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Windows/**'
+      - '.github/workflows/windows.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install NSIS if missing
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) {
+            choco install nsis -y --no-progress
+          }
+      - run: dotnet run -c Release --project Windows/GeometryTests
+      - run: python Windows/package.py
+      - name: Test setup, annotations, tray and uninstall
+        run: ./Windows/verify.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PinMark-Windows-x64
+          path: Windows/artifacts/PinMark-*-Setup.exe*
+          if-no-files-found: error
