@@ -1,4 +1,6 @@
-# PinMark 使用说明 · Install and use
+# PinMark for macOS · Install and use
+
+在 Windows 上使用？[下载 Windows 安装包和查看快捷键](Windows/README.md)。
 
 [第一次使用](#第一次使用) · [录屏与快捷键](#recording) · [权限设置与排查](#permissions) · [调整和更新](#调整和更新) · [English](#english)
 

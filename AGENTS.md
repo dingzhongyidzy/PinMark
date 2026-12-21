@@ -2,6 +2,10 @@
 
 Use this guide when the user asks you to install, update or configure PinMark on their Mac. Reply in their language. Reading the repository alone does not request an installation.
 
+## Windows
+
+On Windows use the x64 EXE linked in Windows/README.md. The default capture shortcut is Ctrl+Shift+4. Recording starts and stops with Ctrl+Shift+R. The Mac scripts and instructions below apply only to macOS. For Windows development, run Windows/GeometryTests and build with Windows/package.py. Run Windows/verify.ps1 only on a disposable Windows test account.
+
 ## Install or update
 
 1. Look for PinMark.app in /Applications and ~/Applications. On 0.4 or later, read its executable's `--mode` output. Don't run this flag on an older version. For an update, keep existing preferences and skip the interview unless the user asks to change them.

@@ -1,5 +1,12 @@
 # 更新记录 · Changelog
 
+## Windows 0.6.2 Beta 1
+
+- First Windows x64 build, distributed as a per-user EXE with the .NET runtime included. [Windows guide](Windows/README.md)
+- Six capture modes, a floating editor with editable layers, pinned references, a searchable clothesline and silent region or full-screen recording.
+- Separate source tag `windows-v0.6.2-beta.1`. The macOS 0.6.2 DMG is unchanged.
+
+
 ## PinMark 0.6.2 · 区域录屏与全屏录制
 
 本次公开版汇总了 0.4.0 之后的录屏更新。截图、标注和继续编辑的用法保持不变。

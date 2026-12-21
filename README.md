@@ -1,12 +1,33 @@
 # PinMark
 
-**截图画框，录屏演示，随时从晾衣绳取用。** 想指出一个按钮的位置，按 ⇧⌘4 截图标注。想演示一次点击后的动画，轻按 ⌘ + ⇧ 框选录屏。
+**截图画框，录屏演示，随时从晾衣绳取用。** 想指出一个按钮的位置，就在截图上加标注。想演示一次操作，就框选一块区域录下来。
 
-PinMark is a macOS menu bar app for screenshots and silent screen recordings. Annotate an image, record an interaction, then copy or drag the result from the line.
+PinMark for Windows and macOS. Annotate screenshots, record a silent clip and keep both on a desktop clothesline. The Windows x64 beta has a Chinese interface and is unsigned.
 
-**[下载 PinMark 0.6.2 · Mac 通用版 DMG](https://github.com/dingzhongyidzy/PinMark/releases/download/v0.6.2/PinMark-0.6.2-universal.dmg)**　[SHA-256 校验文件](https://github.com/dingzhongyidzy/PinMark/releases/download/v0.6.2/PinMark-0.6.2-universal.dmg.sha256)
+## 选择系统下载 · Download PinMark 0.6.2
 
-Apple 芯片和 Intel Mac 均可安装，无需 Xcode 或 Codex。截图和标注需要 macOS 14 及以上，内置录屏需要 macOS 15 及以上。
+| 系统 | 安装包 | 适用设备 | 使用说明 |
+| --- | --- | --- | --- |
+| **Windows** | **[下载 EXE · 测试版](https://github.com/dingzhongyidzy/PinMark/releases/download/v0.6.2/PinMark-0.6.2-Windows-x64-Setup.exe)** · [SHA-256](https://github.com/dingzhongyidzy/PinMark/releases/download/v0.6.2/PinMark-0.6.2-Windows-x64-Setup.exe.sha256) | Windows 10 2004 及以上、Windows 11，x64 | [Windows 指南](https://github.com/dingzhongyidzy/PinMark/blob/main/Windows/README.md) |
+| **macOS** | **[下载 DMG · 通用版](https://github.com/dingzhongyidzy/PinMark/releases/download/v0.6.2/PinMark-0.6.2-universal.dmg)** · [SHA-256](https://github.com/dingzhongyidzy/PinMark/releases/download/v0.6.2/PinMark-0.6.2-universal.dmg.sha256) | Apple 芯片和 Intel Mac，截图 14+，录屏 15+ | [Mac 指南](https://github.com/dingzhongyidzy/PinMark/blob/main/INSTALL.md) |
+
+两个安装包都无需编译。首次启动时选「画框和标注」，就可以截图、画箭头，复制给 AI 或同事。
+
+| 操作 | Windows | Mac |
+| --- | --- | --- |
+| 框选截图 | Ctrl + Shift + 4 | ⇧⌘4 |
+| 框选录屏，再按一次保存 | Ctrl + Shift + R | 轻按并松开 ⌘ + ⇧ |
+| 丢弃本次录屏 | Ctrl + Shift + X | 单独轻按 Shift |
+| 展开晾衣绳 | Ctrl + Alt + T | ⌃⌥T |
+| 搜索卡片 | Ctrl + Alt + F | ⌃⌥F |
+
+### Windows · 首次公开测试
+
+运行 Setup.exe，安装后从「开始」菜单打开 PinMark，右键任务栏托盘图标可切换用途。Windows 版包含本地运行库，支持六种截图用途、可继续编辑的标注、桌面钉图、晾衣绳、区域与全屏无声录制。暂未签名，系统可能提示未知发布者。此版已交叉编译并校验安装包，尚未完成 Windows 实机验收。
+
+[Windows 源码](https://github.com/dingzhongyidzy/PinMark/tree/windows-v0.6.2-beta.1/Windows) · [反馈问题](https://github.com/dingzhongyidzy/PinMark/issues)
+
+### macOS · 拖到应用程序
 
 打开 DMG，把 **PinMark** 拖到右侧的 **Applications（应用程序）** 文件夹，再从「应用程序」打开 PinMark。选好截图用途后，按 **⇧⌘4** 试截第一张图。
 
@@ -14,7 +35,7 @@ Apple 芯片和 Intel Mac 均可安装，无需 Xcode 或 Codex。截图和标�
 
 [安装与更新](INSTALL.md) · [录屏快捷键](#recording) · [录屏权限与排查](INSTALL.md#permissions) · [标注操作](docs/EDITING.md) · [English guide](INSTALL.md#english) · [更新记录](CHANGELOG.md)
 
-## 可选 · 用 Codex 从源码安装
+## 可选 · 用 Codex 从源码安装 Mac 版
 
 从源码编译需要 Xcode 和 macOS 15 或更高版本的 SDK。
 
@@ -42,7 +63,7 @@ Apple 芯片和 Intel Mac 均可安装，无需 Xcode 或 Codex。截图和标�
 菜单栏 → **截图用途** 可以改选，下一张生效。也可以告诉 Codex「把 PinMark 改成截完就能粘贴」。在「关于原作与 Codex 调整」点「复制给 Codex」，可获得含本机工具路径的提示词。PinMark 自身没有内置聊天模型，也不会自动把图发给 Codex。
 
 <a id="recording"></a>
-## 录屏和快捷键 · Quick recording
+## Mac 录屏和快捷键 · Quick recording
 
 **首次录屏**时，在「系统设置 → 隐私与安全 → 录屏与系统录音」的上半部分开启 **PinMark.app**，按提示退出并重新打开。授权后再按一次快捷键开始框选。[查看权限排查步骤](INSTALL.md#permissions)
 
@@ -67,7 +88,7 @@ Apple 芯片和 Intel Mac 均可安装，无需 Xcode 或 Codex。截图和标�
 
 <img src="docs/annotate.png" width="612" alt="用红框和箭头指明按钮，旁边写着这个按钮往右移 12 px">
 
-我会框住按钮，画个箭头，在旁边写「这个按钮往右移 12 px」，按 ⌘C，再去对话框按 ⌘V。还要回来改？点图钉收回，长按卡片或右键选「继续编辑」。矩形、箭头和文字都能单独调整。复制导出的是合成图片，点图钉才保存可编辑版本。
+我会框住按钮，画个箭头，在旁边写「这个按钮往右移 12 px」，按 Ctrl+C（Mac 用 ⌘C），再粘贴到对话框。还要回来改？点图钉收回，长按卡片或右键选「继续编辑」。矩形、箭头和文字都能单独调整。复制导出的是合成图片，点图钉才保存可编辑版本。
 
 ## 你还想少做哪一步？
 
