@@ -23,7 +23,7 @@ PinMark for Windows and macOS. Annotate screenshots, record a silent clip and ke
 
 ### Windows · 首次公开测试
 
-运行 Setup.exe，安装后从「开始」菜单打开 PinMark，右键任务栏托盘图标可切换用途。Windows 版包含本地运行库，支持六种截图用途、可继续编辑的标注、桌面钉图、晾衣绳、区域与全屏无声录制。暂未签名，系统可能提示未知发布者。此版已交叉编译并校验安装包，尚未完成 Windows 实机验收。
+运行 Setup.exe，安装后从「开始」菜单打开 PinMark，右键任务栏托盘图标可切换用途。Windows 版包含本地运行库，支持六种截图用途、可继续编辑的标注、桌面钉图、晾衣绳、区域与全屏无声录制。暂未签名，系统可能提示未知发布者。发布页的 EXE 已通过 [Windows 自动测试](https://github.com/dingzhongyidzy/PinMark/actions/runs/50742707190/job/156581437284)，包括安装、启动、重新编辑标注、晾衣绳、合成画面 MP4 编码与取消、卸载。实际桌面录制、全局快捷键和多屏操作仍需在日常使用中验证。
 
 [Windows 源码](https://github.com/dingzhongyidzy/PinMark/tree/windows-v0.6.2-beta.1/Windows) · [反馈问题](https://github.com/dingzhongyidzy/PinMark/issues)
 
