@@ -1,12 +1,23 @@
 name: Windows installer
 on:
   workflow_dispatch:
+    inputs:
+      published:
+        description: Also verify the published v0.6.2 Windows beta installer
+        type: boolean
+        default: false
+      media:
+        description: Include synthetic MP4 encoding and discard tests
+        type: boolean
+        default: false
   push:
     paths:
       - 'Windows/**'
       - '.github/workflows/windows.yml'
 permissions:
   contents: read
+env:
+  PINMARK_TEST_MEDIA: ${{ inputs.media && '1' || '0' }}
 jobs:
   verify:
     runs-on: windows-2025
@@ -33,3 +44,23 @@ jobs:
           name: PinMark-Windows-x64
           path: Windows/artifacts/PinMark-*-Setup.exe*
           if-no-files-found: error
+
+  published:
+    if: inputs.published
+    runs-on: windows-2025
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the exact installer offered on the download page
+        shell: pwsh
+        run: |
+          $file = 'PinMark-0.6.2-Windows-x64-Setup.exe'
+          New-Item -ItemType Directory -Force Windows/artifacts | Out-Null
+          $dest = "Windows/artifacts/$file"
+          Invoke-WebRequest "https://github.com/dingzhongyidzy/PinMark/releases/download/v0.6.2/$file" -OutFile $dest
+          if ((Get-FileHash $dest -Algorithm SHA256).Hash -ne '9b67dfed21e8e37693c187d1dd97fc38c9918f797b62017a065570f2b5f3b397') {
+            throw 'Published installer checksum mismatch'
+          }
+          ./Windows/verify.ps1
