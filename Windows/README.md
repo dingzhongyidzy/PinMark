@@ -66,6 +66,6 @@ python Windows/package.py
 ./Windows/verify.ps1
 ```
 
-[GitHub Actions 工作流模板](windows.yml.example) 包含 Windows 构建、测试和上传构建产物的步骤。模板自身不会执行，不会发布 Release。它只需要仓库内容读取权限。启用时由维护者通过有权提交工作流的 GitHub 账号将其保存到 `.github/workflows/windows.yml`。
+[Windows 自动测试](https://github.com/dingzhongyidzy/PinMark/actions/workflows/windows.yml) 会在推送 Windows 相关改动时构建安装包、运行测试并上传构建产物。也可以手动运行。工作流只有仓库内容读取权限，不会自动发布 Release。
 
 手动运行时，勾选 `published` 可在另一台干净的 Windows 测试机上下载 v0.6.2 的公开 EXE，核对固定的 SHA-256 后运行安装、启动与卸载测试。勾选 `media` 还会测试合成画面的 MP4 编码与取消。实际桌面录制、全局快捷键和多屏交互仍需人工检查。
